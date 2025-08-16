@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Candidate Calling Bot</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+  }
+  h1 {
+    margin-bottom: 20px;
+  }
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+  }
+  .btn-refresh {
+    background-color: #007bff;
+    color: white;
+  }
+  .btn-call {
+    background-color: #6c9a6c;
+    color: white;
+  }
+  .btn-call:disabled {
+    background-color: #a1b9a1;
+    cursor: not-allowed;
+  }
+
+  .candidate-card {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    position: relative;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.05);
+  }
+
+  .candidate-checkbox {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .candidate-name {
+    font-weight: bold;
+    margin-left: 30px;
+    font-size: 18px;
+    display: inline-block;
+  }
+
+  .status-badge {
+    display: inline-block;
+    font-size: 12px;
+    background-color: #6c757d;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+
+  .status-badge.error {
+    background-color: #dc3545; /* red */
+  }
+  .status-badge.status {
+    background-color: #17a2b8; /* blue */
+  }
+
+  .candidate-info {
+    margin-left: 30px;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .candidate-info strong {
+    display: inline-block;
+    width: 100px;
+  }
+
+  .job-link {
+    margin-left: 30px;
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 14px;
+    color: #007bff;
+    text-decoration: none;
+  }
+  .job-link:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+  <h1>Candidate Calling Bot</h1>
+
+  <form method="POST" action="/start_call" id="callForm">
+    <button type="button" class="btn btn-refresh" onclick="location.reload()">Refresh Candidates</button>
+    <button type="submit" class="btn btn-call" id="callButton" disabled>Start Calling</button>
+
+    {% for candidate in candidates %}
+    <div class="candidate-card">
+      <input type="checkbox" name="phones" value="{{ candidate.phone }}" class="candidate-checkbox">
+      <span class="candidate-name">
+        {{ candidate.name or 'Candidate Name' }}
+      </span>
+      <span class="status-badge {% if candidate.status == 'error' %}error{% else %}status{% endif %}">
+        {{ candidate.status or 'Status' }}
+      </span>
+      <div class="candidate-info">
+        <div><strong>Candidate ID:</strong> {{ candidate.id or 'Candidate ID' }}</div>
+        <div><strong>Phone:</strong> {{ candidate.phone or 'Phone' }}</div>
+        <!-- <div><strong>Role ID:</strong> {{ candidate.role_id or 'Role ID' }}</div> -->
+      </div>
+      <a href="{{ candidate.job_link or '#' }}" class="job-link" target="_blank">Job Description</a>
+    </div>
+    {% endfor %}
+  </form>
+
+<script>
+  const checkboxes = document.querySelectorAll('.candidate-checkbox');
+  const callButton = document.getElementById('callButton');
+
+  function updateButtonState() {
+    let anyChecked = false;
+    checkboxes.forEach(cb => {
+      if(cb.checked) anyChecked = true;
+    });
+    callButton.disabled = !anyChecked;
+  }
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', updateButtonState);
+  });
+</script>
+</body>
+</html>
